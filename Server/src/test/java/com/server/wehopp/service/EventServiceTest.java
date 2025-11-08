@@ -332,14 +332,18 @@ public class EventServiceTest {
     @DisplayName("delete Tests")
     class DeleteTests {
         @Test
-        @DisplayName("Should call repository deleteById")
+        @DisplayName("Should load event and call repository delete when no bookings")
         void delete_CallsRepository() {
 
             Long idToDelete = 1L;
+            Event deletable = new Event();
+            deletable.setId(idToDelete);
+            deletable.setTicketsSold(0);
+            when(eventRepository.findById(idToDelete)).thenReturn(Optional.of(deletable));
 
             eventService.delete(idToDelete);
 
-            verify(eventRepository).deleteById(idToDelete);
+            verify(eventRepository).delete(deletable);
         }
     }
 
