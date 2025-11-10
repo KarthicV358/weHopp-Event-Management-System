@@ -17,8 +17,4 @@ public class PaymentMethodRequest {
     private String expiry;
     private String name;
 
-    @JsonProperty("default")
-    private boolean isDefault;
-
-
 }

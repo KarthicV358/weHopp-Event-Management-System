@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<Map<String, Object>> handleNotFound(NoSuchElementException ex, HttpServletRequest request) {
-        logger.warn("Unauthorized: {} - path={}", ex.getMessage(), request.getRequestURI());
+        logger.warn("Not Found: {} - path={}", ex.getMessage(), request.getRequestURI());
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI(), null);
     }
 

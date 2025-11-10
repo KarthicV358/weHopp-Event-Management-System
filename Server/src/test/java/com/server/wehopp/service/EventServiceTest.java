@@ -340,9 +340,7 @@ public class EventServiceTest {
             deletable.setId(idToDelete);
             deletable.setTicketsSold(0);
             when(eventRepository.findById(idToDelete)).thenReturn(Optional.of(deletable));
-
             eventService.delete(idToDelete);
-
             verify(eventRepository).delete(deletable);
         }
     }
