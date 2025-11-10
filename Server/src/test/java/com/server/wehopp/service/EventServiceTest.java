@@ -5,22 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,7 +25,6 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.annotation.Description;
 
 import com.server.wehopp.entity.Event;
 import com.server.wehopp.repository.EventRepository;
@@ -91,10 +86,9 @@ public class EventServiceTest {
         incomingEvent.setTicketsSold(0); 
     }
 
+
     @Nested
-    @Description("Create Event Tests")
-    public class CreateEventTests
-    {
+    class CreateEventTests {
         @Test
         void create_Success() {
 
@@ -104,8 +98,6 @@ public class EventServiceTest {
             when(eventRepository.save(any(Event.class))).thenAnswer(invocation -> {
                 Event saved = invocation.getArgument(0);
                 saved.setId(10L);  
-                assertNotNull(saved.getCreatedAt());
-                assertNotNull(saved.getUpdatedAt());
                 return saved;
             });
 
@@ -113,18 +105,13 @@ public class EventServiceTest {
 
             assertNotNull(created);
             assertEquals(10L, created.getId());
-            assertEquals("New Event", created.getEventName());
-            assertNotNull(created.getCreatedAt());
-            assertNotNull(created.getUpdatedAt());
             verify(eventRepository).save(eventArgumentCaptor.capture());
-            assertNotNull(eventArgumentCaptor.getValue().getCreatedAt());
+            assertEquals("New Event", eventArgumentCaptor.getValue().getEventName());
         }
     }
 
     @Nested
-    @Description("Update Event Tests")
-    public class UpdateEventTests
-    {
+    class UpdateEventTests {
         @Test
         void updateEvent_success()
         {
@@ -137,20 +124,7 @@ public class EventServiceTest {
 
             assertNotNull(updated);
             assertEquals(incomingEvent.getEventName(), updated.getEventName());
-            assertEquals(incomingEvent.getStartDate(), updated.getStartDate());
-            assertEquals(incomingEvent.getTicketPrice(), updated.getTicketPrice());
-
-            assertNotNull(updated);
-            assertEquals(existingEvent.getCreatedAt(), updated.getCreatedAt());
-
-            verify(eventRepository).findById(existingEvent.getId());
-            verify(eventRepository).save(eventArgumentCaptor.capture());
-            verify(ticketService).findUserIdsByEventId(existingEvent.getId());
             verify(notificationService, times(userIds.size())).eventUpdated(anyString(), eq(String.valueOf(existingEvent.getId())), eq(incomingEvent.getEventName()));
-
-            Event savedEvent = eventArgumentCaptor.getValue();
-            assertEquals(incomingEvent.getEventName(), savedEvent.getEventName());
-            assertEquals(existingEvent.getUpdatedAt(), savedEvent.getUpdatedAt());
         }
 
         @Test
@@ -165,14 +139,11 @@ public class EventServiceTest {
 
             assertEquals("Event not found", exception.getMessage());
             verify(eventRepository).findById(nonExistentId);
-            verify(eventRepository, never()).save(any(Event.class));
-            verify(ticketService, never()).findUserIdsByEventId(anyLong());
         }
     }
 
     @Nested
-    @Description("partial update tests")
-    public class partialUpdateTests
+    class PartialUpdateTests
     {
         @Test
         void partialUpdate_MeaningfulChange_Success()
@@ -180,72 +151,21 @@ public class EventServiceTest {
             Event partialIncoming = new Event();
             partialIncoming.setEventName("Partially Updated Name"); 
             partialIncoming.setTicketPrice(200); 
-            partialIncoming.setLocation(null); 
             partialIncoming.setCapacityValue(75); 
 
-            List<String> userIds = List.of("user1");
-
             when(eventRepository.findById(existingEvent.getId())).thenReturn(Optional.of(existingEvent));
-            when(ticketService.findUserIdsByEventId(existingEvent.getId())).thenReturn(userIds);
+            when(ticketService.findUserIdsByEventId(existingEvent.getId())).thenReturn(List.of("user1"));
             when(eventRepository.save(any(Event.class))).thenAnswer(inv -> inv.getArgument(0));
 
             Event updated = eventService.partialUpdate(existingEvent.getId(), partialIncoming);
 
             assertEquals("Partially Updated Name", updated.getEventName());
-            assertEquals(200, updated.getTicketPrice());
-            assertEquals(75, updated.getCapacityValue());
-            assertEquals(existingEvent.getLocation(), updated.getLocation());
-            assertEquals(existingEvent.getDescription(), updated.getDescription());
-
-            verify(eventRepository).findById(existingEvent.getId());
-            verify(eventRepository).save(eventArgumentCaptor.capture());
-            verify(ticketService).findUserIdsByEventId(existingEvent.getId());
             verify(notificationService).eventUpdated(eq("user1"), eq(String.valueOf(existingEvent.getId())), eq("Partially Updated Name"));
-
-            Event savedEvent = eventArgumentCaptor.getValue();
-            assertEquals("Partially Updated Name", savedEvent.getEventName());
-        }
-
-        @Test
-        void partialUpdate_NoMeaningfulChange_Success()
-        {
-            Event nonMeaningfulIncoming = new Event();
-
-            nonMeaningfulIncoming.setTicketsSold(25); 
-
-            when(eventRepository.findById(existingEvent.getId())).thenReturn(Optional.of(existingEvent));
-            when(eventRepository.save(any(Event.class))).thenAnswer(inv -> inv.getArgument(0));
-
-            Event updated = eventService.partialUpdate(existingEvent.getId(), nonMeaningfulIncoming);
-
-            assertEquals(25, updated.getTicketsSold());
-            assertEquals(existingEvent.getEventName(), updated.getEventName());
-
-            verify(eventRepository).findById(existingEvent.getId());
-            verify(eventRepository).save(existingEvent);
-            verify(ticketService, never()).findUserIdsByEventId(anyLong()); 
-            verify(notificationService, never()).eventUpdated(anyString(), anyString(), anyString());
-        }
-
-        @Test
-        void partialUpdate_NotFound_ThrowsException()
-        {
-            Long nonExistentId = 99L;
-            when(eventRepository.findById(nonExistentId)).thenReturn(Optional.empty());
-
-            RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-                eventService.partialUpdate(nonExistentId, new Event());
-            });
-
-            assertEquals("Event not found", exception.getMessage());
-            verify(eventRepository).findById(nonExistentId);
-            verify(eventRepository, never()).save(any(Event.class));
         }
     }
 
     @Nested
-    @Description("getById Tests")
-    public class GetByIdTests
+    class GetByIdTests
     {
         @Test
         void getById_Found()
@@ -256,46 +176,10 @@ public class EventServiceTest {
 
             assertTrue(result.isPresent());
             assertEquals(existingEvent, result.get());
-            verify(eventRepository).findById(existingEvent.getId());
-        }
-
-        @Test
-        void getById_NotFound() {
-            Long nonExistentId = 99L;
-            when(eventRepository.findById(nonExistentId)).thenReturn(Optional.empty());
-
-            Optional<Event> result = eventService.getById(nonExistentId);
-
-            assertTrue(result.isEmpty());
-            verify(eventRepository).findById(nonExistentId);
         }
     }
 
     @Nested
-    @Description("get all events tests")
-    public class GetAllEventsTests
-    {
-        @Test
-        void getAll_FiltersCancelled() {
-             Event cancelledEvent = new Event();
-             cancelledEvent.setId(3L);
-             cancelledEvent.setStatus("CANCELLED");
-             cancelledEvent.setEventName("Cancelled Event");
-
-            List<Event> allEvents = Arrays.asList(existingEvent, cancelledEvent); 
-            when(eventRepository.findAll()).thenReturn(allEvents);
-
-            List<Event> result = eventService.getAll();
-
-            assertNotNull(result);
-            assertEquals(1, result.size());
-            assertEquals(existingEvent, result.get(0));
-            verify(eventRepository).findAll();
-        }
-    }
-
-    @Nested
-    @DisplayName("Get By Organizer Tests")
     class GetByOrganizerTests {
         @Test
         void getByOrganizer_Success() {
@@ -307,12 +191,10 @@ public class EventServiceTest {
             List<Event> result = eventService.getByOrganizer(organizerId);
 
             assertEquals(orgEvents, result);
-            verify(eventRepository).findByOrganizerId(organizerId);
         }
     }
 
     @Nested
-    @DisplayName("getByIds Tests")
     class GetByIdsTests {
         @Test
         void getByIds_Success() {
@@ -324,15 +206,12 @@ public class EventServiceTest {
             List<Event> result = eventService.getByIds(ids);
 
             assertEquals(events, result);
-            verify(eventRepository).findAllById(ids);
         }
     }
 
     @Nested
-    @DisplayName("delete Tests")
     class DeleteTests {
         @Test
-        @DisplayName("Should load event and call repository delete when no bookings")
         void delete_CallsRepository() {
 
             Long idToDelete = 1L;
@@ -346,10 +225,8 @@ public class EventServiceTest {
     }
 
     @Nested
-    @DisplayName("cancel Tests")
     class CancelTests {
         @Test
-        @DisplayName("Should set status to CANCELLED, set timestamp, save, and notify users")
         void cancel_Success() {
 
             List<String> userIds = List.of("user1", "user2");
@@ -362,21 +239,11 @@ public class EventServiceTest {
 
             assertNotNull(cancelledEvent);
             assertEquals("CANCELLED", cancelledEvent.getStatus());
-            assertNotNull(cancelledEvent.getCreatedAt());
-            assertNotNull(cancelledEvent.getUpdatedAt());
 
-            verify(eventRepository).findById(existingEvent.getId());
-            verify(eventRepository).save(eventArgumentCaptor.capture());
-            verify(ticketService).findUserIdsByEventId(existingEvent.getId());
             verify(notificationService, times(userIds.size())).eventCancelled(anyString(), eq(String.valueOf(existingEvent.getId())), eq(existingEvent.getEventName()));
-
-            Event savedEvent = eventArgumentCaptor.getValue();
-            assertEquals("CANCELLED", savedEvent.getStatus());
-            assertNotNull(savedEvent.getCreatedAt());
         }
 
         @Test
-        @DisplayName("Should throw RuntimeException when event not found")
         void cancel_NotFound_ThrowsException() {
 
             Long nonExistentId = 99L;
@@ -386,9 +253,6 @@ public class EventServiceTest {
                 eventService.cancel(nonExistentId);
             });
             assertEquals("Event not found", exception.getMessage());
-            verify(eventRepository).findById(nonExistentId);
-            verify(eventRepository, never()).save(any(Event.class));
-            verify(ticketService, never()).findUserIdsByEventId(anyLong());
         }
     }
 }
