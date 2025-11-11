@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import OrgNav from './OrgNav'; 
 import { api } from '../../utils/api';
 import CountdownTimer from '../ProfilePage/CountdownTimer';
-// Reuse shared modals from ProfilePage
 import EditProfileModal from '../ProfilePage/modals/EditProfileModal';
 import ChangePasswordModal from '../ProfilePage/modals/ChangePasswordModal';
 import PaymentMethodsModal from '../ProfilePage/modals/PaymentMethodsModal';
@@ -35,7 +34,6 @@ const OrganizationProfilePage = () => {
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(null);
 
-  // New: saving/error states for modals
   const [editSaving, setEditSaving] = useState(false);
   const [profileError, setProfileError] = useState(null);
   const [pwSaving, setPwSaving] = useState(false);
@@ -188,11 +186,9 @@ const OrganizationProfilePage = () => {
       setPasswordModalOpen(true);
   }
  
-  // Field change adapters for shared modals
   const onProfileChange = (field, value) => setProfileForm(f => ({ ...f, [field]: value }));
   const onPasswordChange = (field, value) => setPasswordForm(f => ({ ...f, [field]: value }));
 
-  // Replace profile save with validated + saving flow
   const handleProfileSave = async () => {
     setProfileError(null);
     setEditSaving(true);
@@ -223,7 +219,6 @@ const OrganizationProfilePage = () => {
     }
   };
 
-  // Update password save to use pwSaving and toast
   const handlePasswordSave = async () => {
     setPasswordError('');
     const { currentPassword, newPassword, confirmPassword } = passwordForm;

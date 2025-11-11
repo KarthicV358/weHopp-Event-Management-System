@@ -41,8 +41,7 @@ public class TicketService {
             throw new IllegalStateException("Cannot book ticket for a cancelled event.");
         }
 
-        // NEW: Capacity enforcement for limited-capacity events
-        int capacity = event.getCapacityValue(); // 0 or less means unlimited in our model
+        int capacity = event.getCapacityValue();
         Integer sold = event.getTicketsSold() == null ? 0 : event.getTicketsSold();
         if (capacity > 0) {
             int remaining = Math.max(0, capacity - sold);
@@ -82,13 +81,13 @@ public class TicketService {
         logger.debug("CancelTicket start ticketId={} userId={}", ticketId, userId);
         Ticket ticket = ticketRepository.findById(ticketId).orElseThrow(() -> new EntityNotFoundException("Ticket not found"));
 
-        // Security Check: Ensure the user owns this ticket
+        // Ensure the user owns this ticket
         if (!ticket.getUser().getId().equals(userId)) {
             logger.warn("Unauthorized cancel attempt ticketId={} requestedBy={}", ticketId, userId);
             throw new SecurityException("User is not authorized to cancel this ticket.");
         }
         
-        // Business Rule: Do nothing if already cancelled
+        // Do nothing if already cancelled
         if ("Cancelled".equals(ticket.getStatus())) {
              logger.info("Ticket already cancelled ticketId={}", ticketId);
             return ticket;

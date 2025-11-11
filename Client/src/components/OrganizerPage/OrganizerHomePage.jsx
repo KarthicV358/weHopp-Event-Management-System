@@ -15,7 +15,7 @@ const OrganizerHomePage = () => {
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
-  const [deleteErrorMessage, setDeleteErrorMessage] = useState(''); // NEW: store delete error message to show inside modal
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState(''); 
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
@@ -30,9 +30,6 @@ const OrganizerHomePage = () => {
 
   const { upcomingEvents, pastEvents } = useMemo(() => {
     const now = new Date();
-    // const upcoming = [];
-    // const past = [];
-
     const upcoming = myEvents.filter(event => {
       const eventDate = new Date(`${event.endDate}T${event.endTime}`);
       return eventDate >= now && event.status !== 'CANCELLED';
@@ -57,7 +54,7 @@ const OrganizerHomePage = () => {
   
   const handleDeleteConfirm = () => {
     setIsManageModalOpen(false); 
-    setDeleteErrorMessage(''); // reset previous error
+    setDeleteErrorMessage('');
     setIsDeleteModalOpen(true); 
   };
 

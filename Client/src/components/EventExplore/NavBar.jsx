@@ -39,7 +39,7 @@ const NavBar = () => {
         const cancelledEventIds = new Set();
         allUserTickets.forEach(ticket => {
             if (ticket.event && ticket.event.status === 'CANCELLED') {
-                cancelledEventIds.add(String(ticket.event.id)); // Use string for safe comparison
+                cancelledEventIds.add(String(ticket.event.id));
             }
         });
         const filteredNotifications = allNotifications.filter(notification => {
@@ -58,8 +58,8 @@ const NavBar = () => {
       }
     };
 
-    fetchData(); // Initial fetch
-    const interval = setInterval(fetchData, 60000); // Poll for new data every minute
+    fetchData();
+    const interval = setInterval(fetchData, 60000);
     return () => clearInterval(interval);
   }, [currentUser]);
 
@@ -71,19 +71,17 @@ const NavBar = () => {
       }
       setIsPopupOpen(false);
     if (n.type === 'FEEDBACK_REMINDER') {
-      // Find the event associated with this feedback reminder
       const ticket = userTickets.find(t => String(t.event.id) === n.eventId);
       if (ticket) {
         setFeedbackEvent(ticket.event);
-        setFeedbackModalOpen(true); // Open the feedback modal
+        setFeedbackModalOpen(true);
       } else {
         console.error("Event data for feedback not found, navigating to tickets page.");
-        navigate('/tickets'); // Fallback if event data isn't available
+        navigate('/tickets');
       }
     } else {
-      // 3. For all other types, navigate to the link
       navigate(resolveLink(n));
-    } // clicking bell toggles; item click closes popup
+    } 
     } catch (e) {
       console.error('Failed to mark read:', e);
     }
@@ -125,7 +123,7 @@ const NavBar = () => {
   const resolveLink = (n) => {
       if (n.link) return n.link;
       if (n.type === 'FEEDBACK_REMINDER') return '/tickets';
-      if (n.type === 'TICKET_CANCELLED' && n.eventId) return `/event/${n.eventId}`; // NEW handling
+      if (n.type === 'TICKET_CANCELLED' && n.eventId) return `/event/${n.eventId}`;
       if (n.eventId) return `/event/${n.eventId}`;
       return '/profile';
   };
@@ -184,7 +182,7 @@ const NavBar = () => {
     </header>
       {isFeedbackModalOpen && (
         <FeedbackModal
-          event={feedbackEvent} // Pass the event data to the modal
+          event={feedbackEvent} 
           onClose={() => setFeedbackModalOpen(false)}
           onSubmit={handleFeedbackSubmit}
         />

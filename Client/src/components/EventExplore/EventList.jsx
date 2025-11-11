@@ -13,19 +13,17 @@ const EventList = ({ events }) => {
     dateRange: 'Any Date',
     priceRange: 'Any Price',
   });
-  const [tempFilters, setTempFilters] = useState(filters); // draft filters while dropdown is open
+  const [tempFilters, setTempFilters] = useState(filters);
 
   const handleFilterChange = (filterName, value) => {
     setTempFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
   const handleClearFilters = () => {
-    // Reset only the draft filters, keep dropdown open
     setTempFilters({ category: 'All', dateRange: 'Any Date', priceRange: 'Any Price' });
   };
 
   const handleApply = () => {
-    // Commit draft filters and close dropdown
     setFilters(tempFilters);
     setIsFilterOpen(false);
   };

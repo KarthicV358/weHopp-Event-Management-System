@@ -57,7 +57,6 @@ export const AuthProvider = ({ children }) => {
         } catch (error) {
             const raw = error.response?.data;
             let message = typeof raw === 'string' ? raw : 'Login failed. Please try again.';
-            // Provide portal-specific friendly message on role mismatch
             if (typeof message === 'string' && message.toLowerCase().includes('invalid role')) {
                 const expected = (role || '').toString().toUpperCase();
                 message = expected === 'ORGANIZER'

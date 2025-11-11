@@ -6,7 +6,6 @@ const typeStyles = {
   reminder: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   update: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
   cancelled: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
-  // backend canonical types
   BOOKING_CONFIRMED: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
   EVENT_UPDATED: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
   EVENT_CANCELLED: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
@@ -14,11 +13,9 @@ const typeStyles = {
   FEEDBACK_REMINDER: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
   REMINDER_T24H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   REMINDER_T1H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
-  // organizer-specific
   ORG_REMINDER_T24H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   ORG_REMINDER_T1H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   ORG_FEEDBACK_RECEIVED: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
-  // NEW: ticket cancelled style (reuse cancelled palette)
   TICKET_CANCELLED: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
 };
 
@@ -41,20 +38,16 @@ const NotificationPopup = ({ notifications = [], onClose, onItemClick, onMarkAll
     if (n.link) return n.link;
 
     if (variant === 'organizer') {
-      // Prefer analytics for any organizer context notifications with an eventId
       if (n.eventId) return `/organizer/event/${n.eventId}/analytics`;
-      // Fallback to organizer home
       return '/organizer';
     }
 
-    // User context
     if (n.type?.startsWith('ORG_') && n.eventId) return `/organizer/event/${n.eventId}/analytics`;
     if ((n.type === 'EVENT_UPDATED' || n.type === 'EVENT_CANCELLED' || n.type?.startsWith('REMINDER')) && n.eventId) {
       return `/event/${n.eventId}`;
     }
-    // Feedback reminder -> tickets page for convenience
     if (n.type === 'FEEDBACK_REMINDER') return '/tickets';
-    if (n.eventId) return `/event/${n.eventId}`; // generic event fallback when type unknown
+    if (n.eventId) return `/event/${n.eventId}`;
     return '/profile';
   };
 

@@ -6,7 +6,6 @@ import 'swiper/css/pagination';
 import { Link } from 'react-router-dom';
 
 const FeatureEventsCarousel = ({ events }) => {
-  // Helpers to avoid timezone issues and handle missing times
   const parseDate = (dateStr) => {
     if (!dateStr) return null;
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -25,7 +24,7 @@ const FeatureEventsCarousel = ({ events }) => {
   const getEndDateTime = (e) => {
     if (e?.endDate) return parseDateTime(e.endDate, e.endTime || '23:59:59');
     if (e?.startDate) return parseDateTime(e.startDate, e.startTime || '23:59:59');
-    return now; // fallback: treat as already ended
+    return now;
   };
   const getStartDateTime = (e) => parseDateTime(e.startDate, e.startTime || '00:00:00') || now;
 
@@ -75,7 +74,3 @@ const FeatureEventsCarousel = ({ events }) => {
   );
 };
 export default FeatureEventsCarousel ;
-
-
-
-// 1f0736

@@ -70,11 +70,11 @@ const PaymentPage = () => {
   const isVirtual = typeof event?.location === 'string' && event.location.startsWith('http');
   const capacity = Number(event?.capacityValue || 0);
   const ticketsSold = Number(event?.ticketsSold || 0);
-  const remaining = capacity > 0 ? Math.max(0, capacity - ticketsSold) : 9999; // unlimited if capacity <= 0
+  const remaining = capacity > 0 ? Math.max(0, capacity - ticketsSold) : 9999;
 
-  // NEW: validation helper executed before quantity modal
+  // validation helper executed before quantity modal
   const validatePaymentDetails = () => {
-    if (isFree) return true; // no payment method needed
+    if (isFree) return true; 
     if (selectedMethod && selectedMethod !== 'any-upi') {
       const cvv = cvvs[selectedMethod] || '';
       if (!/^\d{3}$/.test(cvv)) {
@@ -100,7 +100,6 @@ const PaymentPage = () => {
 
   const [isQuantityModalOpen, setIsQuantityModalOpen] = useState(false);
   const [ticketQuantity, setTicketQuantity] = useState(1);
-  // New: store CVV per card id
   const [cvvs, setCvvs] = useState({});
 
   useEffect(() => {

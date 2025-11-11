@@ -53,7 +53,6 @@ const OrganizerEventAnalyticsPage = () => {
   const [event, setEvent] = useState(null);
   const [feedback, setFeedback] = useState([]);
   const [loading, setLoading] = useState(true);
-  // Map of userId -> display name for feedback authors
   const [usersById, setUsersById] = useState({});
 
   useEffect(() => {
@@ -67,7 +66,6 @@ const OrganizerEventAnalyticsPage = () => {
         const feedbackData = Array.isArray(feedbackRes.data) ? feedbackRes.data : [];
         setFeedback(feedbackData);
 
-        // Prefill map from embedded user objects if present
         const prefilled = {};
         feedbackData.forEach(f => {
           const uid = f?.user?.id;
@@ -77,14 +75,12 @@ const OrganizerEventAnalyticsPage = () => {
           }
         });
 
-        // Determine unique user ids (supports userId and user.id)
         const uniqueIds = [...new Set(
           feedbackData
             .map(f => f.userId || f?.user?.id)
             .filter(Boolean)
         )];
 
-        // Fetch details for those not already prefilled
         const missingIds = uniqueIds.filter(uid => !prefilled[uid]);
         if (missingIds.length) {
           const results = await Promise.all(missingIds.map(uid => api.get(`/users/${uid}`).catch(() => null)));

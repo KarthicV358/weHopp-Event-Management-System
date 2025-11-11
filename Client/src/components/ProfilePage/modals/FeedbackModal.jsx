@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 
-// Default export: FeedbackModal (modal dialog for submitting feedback)
 const FeedbackModal = ({ event, onClose, onSubmit }) => {
   const [rating, setRating] = useState(0);
   const [comments, setComments] = useState('');
@@ -70,7 +69,6 @@ const FeedbackModal = ({ event, onClose, onSubmit }) => {
 
 export default FeedbackModal;
 
-// Named export: FeedbackList (list of tickets with feedback actions)
 export const FeedbackList = ({ items, onTicketClick, onGiveFeedback, feedbackData, allowFeedback }) => {
   return (
     <div className="bg-white/5 backdrop-blur-md p-6 rounded-lg shadow-lg space-y-4 border border-white/10">

@@ -10,7 +10,6 @@ import com.server.wehopp.entity.Notification;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     List<Notification> findByUserIdOrderByCreatedAtDesc(String userId);
-    // New helpers
     List<Notification> findByUserIdAndReadFalseOrderByCreatedAtDesc(String userId);
     long countByUserIdAndReadFalse(String userId);
     boolean existsByUserIdAndTypeAndLink(String userId, String type, String link);

@@ -102,7 +102,7 @@ public class NotificationService {
         return notificationRepository.existsByUserIdAndTypeAndLink(userId, type, link);
     }
 
-    // Convenience emitters for common types
+    // User-oriented helpers
     public Notification bookingConfirmed(String userId, String eventId, String eventName) {
         return create(userId, "BOOKING_CONFIRMED", eventName, "Your booking is confirmed. See details.", "/event/" + eventId, eventId);
     }

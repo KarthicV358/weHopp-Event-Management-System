@@ -34,7 +34,6 @@ const ProfilePage = () => {
   const [pmError, setPmError] = useState(null);
   const [pmSaving, setPmSaving] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
-  // Toast for success confirmations
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -95,7 +94,6 @@ const ProfilePage = () => {
     }
   }, [paymentOpen, fetchPaymentMethods]);
 
-  // Handlers for modals
   const openEdit = () => { setEditValues({ username: currentUser.username, email: currentUser.email, phone: currentUser.phone }); setEditOpen(true); };
   const onEditChange = (field, value) => setEditValues(v => ({ ...v, [field]: value }));
   const closeEdit = () => { setEditOpen(false); setSaveError(null); };
@@ -141,7 +139,6 @@ const ProfilePage = () => {
     const { success, message } = await changePassword({ currentPassword, newPassword });
     if (!success) { setPwError(message || 'Failed to change password'); setPwSaving(false); return; }
     setPwSaving(false); setPasswordOpen(false);
-    // Show success toast
     setToast('Password changed successfully.');
     setTimeout(() => setToast(null), 3000);
   };

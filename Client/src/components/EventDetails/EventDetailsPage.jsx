@@ -35,7 +35,6 @@ const EventDetailPage = () => {
       if (event && currentUser?.id && id) {
           const checkBookingStatus = async () => {
             try {
-                // ✅ FIX: Updated URL structure
                 const res = await api.get(`/users/${currentUser.id}/tickets`, { 
                     params: { 
                         eventId: id,
